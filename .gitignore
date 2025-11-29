@@ -36,11 +36,12 @@ ENV/
 # Environment variables
 .env
 
-# Audio files (optional - uncomment if you don't want to track test audio)
-# *.wav
-# *.mp3
-# *.flac
-# *.m4a
+# Audio files
+*.wav
+*.mp3
+*.flac
+*.m4a
+amicorpus/
 
 # Model cache
 .cache/

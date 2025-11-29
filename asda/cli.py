@@ -36,6 +36,7 @@ def analyze_audio(audio_path: str, hf_token: str = None, method: str = "auto"):
         console.print(f"[bold blue]Performing speaker diarization (method: {method})...[/bold blue]")
         diarizer = SpeakerDiarizer(method=method, auth_token=hf_token)
         segments = diarizer.diarize(audio_path)
+        console.print("[green]Diarization complete[/green]")
         segments = diarizer.normalize_speaker_ids(segments)
         console.print(f"[green]Found {len(set(seg['speaker'] for seg in segments))} speakers, {len(segments)} segments[/green]")
         
@@ -116,16 +117,23 @@ def main():
         help='Path to audio file (WAV, MP3, FLAC, M4A)'
     )
     analyze_parser.add_argument(
+        '--method',
+        type=str,
+        choices=['auto', 'pyannote', 'whisperx'],
+        default='auto',
+        help='Diarization method: auto (detect best), pyannote (requires HF token), or whisperx (no token)'
+    )
+    analyze_parser.add_argument(
         '--hf-token',
         type=str,
         default=None,
-        help='HuggingFace token for pyannote models (optional)'
+        help='HuggingFace token for pyannote models (optional, only needed for pyannote method)'
     )
     
     args = parser.parse_args()
     
     if args.command in ['analyze', 'analyse']:
-        analyze_audio(args.audio_path, args.hf_token)
+        analyze_audio(args.audio_path, args.hf_token, args.method)
     else:
         parser.print_help()
         sys.exit(1)
